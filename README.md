@@ -2,6 +2,8 @@
 
 BepInEx mod for the game Peripeteia. Change Marie's outfit in the game and wear skins made by other players.
 
+**Download:** [Marie's Wardrobe on ModDB](https://www.moddb.com/games/peripeteia/addons/maries-wardrobe)
+
 See [README.txt](README.txt) for the full guide, settings and changelog.
 
 To make your own skins, see [SKINS-GUIDE.txt](SKINS-GUIDE.txt).
