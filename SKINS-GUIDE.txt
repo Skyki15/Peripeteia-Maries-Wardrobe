@@ -1,0 +1,190 @@
+Marie's Wardrobe - making skins
+===============================
+
+There are two kinds of skins, and one skin can be both:
+
+  - a TEXTURE skin is one of Marie's outfits with new paint: the same
+    shape, your own pictures. You need an image editor that saves PNG
+    (Krita, GIMP, Paint.NET, Photoshop...).
+  - a MODEL skin adds new meshes made in Blender (a coat, a hat, a whole
+    new outfit) that move with Marie's own bones, and can hide parts of
+    hers. See "Model skins" below.
+
+Skins show up in the skin menu next to the game's outfits, with a 3D
+preview, and work in first and third person.
+
+
+1. Export the templates (once)
+------------------------------
+
+Turn on the setting ExportTemplates (section [Modding]):
+
+  - in game: open the Mod Configurator (F9), pick Marie's Wardrobe
+    and switch ExportTemplates on; or
+  - in BepInEx\config\community.peripeteia.characterskinchanger.cfg set
+    ExportTemplates = true, then start the game.
+
+Load any level. The mod writes the templates to
+
+  BepInEx\plugins\MariesWardrobe\Templates
+
+and switches the setting off again (the log says when it's done). There
+is a folder per outfit (Sneaky, Balanced, Assault, ...). Each has:
+
+  - the outfit's colour textures as PNG pictures, and Marie's own (hair,
+    face, skin), so a skin can change those too;
+  - _textures.txt: every texture, its size and what uses it;
+  - skin.txt: the settings file to start your skin from.
+
+Next to the folders: Marie.gltf (and Marie.bin), her skeleton and every
+mesh of hers for Blender, and _parts.txt, the names of her parts and
+bones (both for model skins).
+
+
+2. Start your skin
+------------------
+
+Copy the folder of the outfit you want to paint (for example
+Templates\Maid) into
+
+  BepInEx\plugins\MariesWardrobe\Skins
+
+and rename it, for example to "Black Maid". Open its skin.txt in Notepad:
+
+  name = Black Maid
+  base = Maid
+  author = your name
+
+"name" is what the skin menu shows. "base" is the outfit it's painted on:
+keep it as it is.
+
+
+3. Paint
+--------
+
+Open the pictures in your image editor and paint over them. Each picture
+is laid out the way the game wraps it around the model (a "UV map"), so
+paint on top of what's there: every part stays where it is in the
+picture.
+
+  - Keep the file names: a picture's name says which texture it
+    replaces.
+  - Keep the size if you can (a bigger or smaller picture with the same
+    layout works too).
+  - Keep transparent areas transparent (lace, hair edges).
+  - Save as PNG (JPG works too, without transparency).
+
+Delete the pictures you didn't change: the skin uses the game's own for
+anything that isn't in its folder, and stays small.
+
+
+4. Look at it in game
+---------------------
+
+Press the skin menu key (L by default, setting [Menu] OpenKey). Your
+skin is in the Library after the game's outfits (use the arrows when
+there are more than six). Click it to wear it.
+
+Changed a picture? Save it, close the menu and open it again: the skin
+is read again and the preview updates.
+
+The log (BepInEx\LogOutput.log) has a line for each skin you wear: which
+textures it repaints, and pictures whose names match no texture (check
+those against _textures.txt).
+
+
+5. Share it
+-----------
+
+Zip your skin's folder (the one in Skins). Players unzip it into their
+BepInEx\plugins\MariesWardrobe\Skins folder.
+
+Share only your skin, not the Templates folder: the templates (pictures
+and Marie.gltf) are the game's own artwork.
+
+
+Model skins (Blender)
+=====================
+
+6. Open the template in Blender
+-------------------------------
+
+File > Import > glTF 2.0, and pick Templates\Marie.gltf. You get her
+armature and all her meshes (every outfit at once: hide the ones you
+don't need) in her rest pose, textured.
+
+7. Make your meshes
+-------------------
+
+Model over her. Then attach your meshes to her armature:
+
+  - Clothes that bend with her: select your mesh, then the armature,
+    Ctrl+P > With Automatic Weights. Or copy the weights of one of her
+    meshes that sits where yours does (Data Transfer modifier, Vertex
+    Data: Vertex Groups), then add an Armature modifier.
+  - Stiff things (hats, pins, plates): in Pose Mode select the bone it
+    should hang on, select the mesh and the armature, Ctrl+P > Bone.
+
+Don't move, turn, scale or rename the armature or its bones, and export
+in her rest pose (not a posed frame).
+
+8. Export
+---------
+
+Select ONLY your own meshes and the armature. Don't select her template
+meshes (her body, face, eyes, hair, outfits): each of them in the .glb
+replaces her real part with a copy, and the clothes of every outfit
+show at once. To be safe, delete the template meshes you didn't change
+before exporting.
+
+File > Export > glTF 2.0:
+
+  - Format: glTF Binary (.glb)
+  - Include: Selected Objects (not Visible Objects)
+  - Transform: +Y Up (on, the default)
+
+Save it in your skin's folder in Skins (any name, .glb).
+
+9. The skin's folder
+--------------------
+
+A model skin is a folder in Skins like any other, with the .glb in it:
+
+  name = Red Coat
+  base = Sneaky
+  model = model.glb
+  hide = fullCoat, coatarms
+  author = your name
+
+  - "base" is the outfit worn with it (and under it).
+  - "model" names the .glb (without this line the first .glb in the
+    folder is used).
+  - "hide" lists parts of hers hidden while the skin is worn, by the
+    names in _parts.txt. An outfit's model name hides all its parts.
+  - A mesh in your model with the same name as one of her parts
+    replaces it: that part is hidden without a hide line.
+  - Pictures in the folder repaint the base outfit, as in a texture
+    skin.
+
+In first person the model works like the outfits: what hangs below her
+chest stays seen when she looks down, sleeves show on her arms, the rest
+only casts her shadow.
+
+10. Try and fix
+---------------
+
+Open the skin menu: the skin is in the Library. After saving a new .glb,
+close and open the menu again: the model is read again.
+
+The log says how the model was read: its parts, which parts of hers it
+hides, bones in it that aren't Marie's (what hangs on them follows the
+nearest of her bones above them), and whether its skeleton sits where
+hers does (if not: the armature was moved or scaled, or the export
+wasn't +Y Up).
+
+Materials come from Blender's Principled BSDF: base colour and its
+texture, metallic, roughness, normal map, emission and alpha (as a
+clip). Textures are packed into the .glb.
+
+Share your skin's folder (skin.txt, the .glb, your pictures). Don't
+share Marie.gltf or meshes copied from it: they're the game's own.
